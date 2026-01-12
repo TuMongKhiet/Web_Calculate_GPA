@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Công cụ quy đổi điểm & tính GPA hệ 4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Công cụ quy đổi điểm &amp; tính GPA hệ 4</h1>
+    <p style="text-align:center" class="small-text">
+      Dành cho sinh viên đại học – quy đổi điểm, tính GPA, lưu dữ liệu theo từng tài khoản
+      trên backend Python và gợi ý cách cải thiện để đạt loại điểm mong muốn.
+    </p>
+
+    <!-- TÀI KHOẢN -->
+    <div class="card">
+      <h2>Tài khoản & lưu dữ liệu môn học</h2>
+      <p class="small-text">
+        Dữ liệu môn học được lưu trên <strong>server backend Python (Flask)</strong> thông qua API.
+        Đây là bản demo nên bạn vẫn không nên dùng mật khẩu thật.
+      </p>
+      <div class="row">
+        <div class="col">
+          <label for="username">Tên đăng nhập</label>
+          <input type="text" id="username" placeholder="Ví dụ: nhatphuoc" />
+        </div>
+        <div class="col">
+          <label for="password">Mật khẩu</label>
+          <input type="password" id="password" placeholder="Ít nhất 4 ký tự (demo)" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col buttons-row">
+          <button id="btn-register" class="btn-secondary">Đăng ký</button>
+          <button id="btn-login">Đăng nhập</button>
+          <button id="btn-logout" class="btn-secondary">Đăng xuất</button>
+        </div>
+      </div>
+      <p id="auth-status" class="small-text"></p>
+    </div>
+
+    <!-- 1. QUY ĐỔI ĐIỂM ĐƠN LẺ -->
+    <div class="card">
+      <h2>1. Quy đổi một điểm từ hệ 10 sang hệ 4</h2>
+      <div class="row">
+        <div class="col">
+          <label for="score10">Nhập điểm hệ 10 (0.0 – 10.0)</label>
+          <input type="number" id="score10" step="0.1" min="0" max="10" placeholder="Ví dụ: 7.8" />
+        </div>
+        <div class="col" style="display:flex;align-items:flex-end;gap:8px;">
+          <button id="btn-convert">Quy đổi</button>
+          <button id="btn-clear-single" class="btn-secondary">Xoá</button>
+        </div>
+      </div>
+
+      <div id="single-result" class="result-box" style="display:none;"></div>
+
+      <p class="small-text">
+        Bảng quy đổi tham khảo (theo ngưỡng điểm tối thiểu cho từng bậc):
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Điểm hệ 10</th>
+            <th>Điểm hệ 4</th>
+            <th>Hệ chữ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>0.0 – 3.9</td><td>0.0</td><td>F</td></tr>
+          <tr><td>4.0 – 4.9</td><td>1.0</td><td>D</td></tr>
+          <tr><td>5.0 – 5.4</td><td>1.5</td><td>D+</td></tr>
+          <tr><td>5.5 – 6.4</td><td>2.0</td><td>C</td></tr>
+          <tr><td>6.5 – 6.9</td><td>2.5</td><td>C+</td></tr>
+          <tr><td>7.0 – 7.9</td><td>3.0</td><td>B</td></tr>
+          <tr><td>8.0 – 8.4</td><td>3.5</td><td>B+</td></tr>
+          <tr><td>8.5 – 9.4</td><td>4.0</td><td>A</td></tr>
+          <tr><td>9.5 – 10.0</td><td>4.0</td><td>A+</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. TÍNH GPA HỆ 4 + LƯU MÔN HỌC + GỢI Ý -->
+    <div class="card">
+      <h2>2. Tính GPA hệ 4, lưu môn học & gợi ý cải thiện</h2>
+      <p class="small-text">
+        Công thức: GPA = (Σ (Điểm hệ 4 của môn × Số tín chỉ môn)) / (Tổng số tín chỉ).
+        Bạn nhập điểm hệ 10 và tín chỉ, hệ thống tự quy đổi sang hệ 4.
+      </p>
+
+      <table id="gpa-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Tên môn học</th>
+            <th style="width:12%;">Điểm hệ 10</th>
+            <th style="width:10%;">Tín chỉ</th>
+            <th style="width:12%;">Điểm hệ 4</th>
+            <th style="width:8%;">Chữ</th>
+            <th style="width:18%;">Trạng thái</th>
+            <th style="width:8%;">Xóa</th>
+          </tr>
+        </thead>
+        <tbody id="gpa-tbody">
+          <!-- Các dòng sẽ được thêm bằng JS -->
+        </tbody>
+      </table>
+
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="btn-add-row" class="btn-secondary">+ Thêm môn học</button>
+        <button id="btn-calc-gpa">Tính GPA</button>
+        <button id="btn-save-courses" class="btn-secondary">
+          Lưu dữ liệu cho tài khoản hiện tại (lên server)
+        </button>
+        <button id="btn-clear-all" class="btn-secondary">Xoá toàn bộ trên bảng</button>
+      </div>
+
+      <div id="gpa-result" class="gpa-output" style="display:none;"></div>
+      <div id="gpa-classification" class="gpa-output" style="display:none;"></div>
+
+      <hr class="divider" />
+
+      <h3 class="subheading">Gợi ý để đạt loại học lực mong muốn</h3>
+      <div class="row">
+        <div class="col">
+          <label for="target-class">Chọn loại học lực mục tiêu</label>
+          <select id="target-class">
+            <option value="3.6">Xuất sắc (≥ 3.6)</option>
+            <option value="3.2">Giỏi (≥ 3.2)</option>
+            <option value="2.5">Khá (≥ 2.5)</option>
+            <option value="2.0">Trung bình (≥ 2.0)</option>
+          </select>
+        </div>
+        <div class="col" style="display:flex;align-items:flex-end;gap:8px;">
+          <button id="btn-analyze-goal">Phân tích để đạt mục tiêu</button>
+        </div>
+      </div>
+      <div id="goal-advice" class="gpa-output" style="display:none;"></div>
+
+      <p class="gpa-note">
+        Lưu ý: Nếu có học lại, khi tính GPA tích lũy thường chỉ lấy điểm lần học lại (hoặc điểm cao hơn, tùy quy định từng trường).
+      </p>
+    </div>
+
+    <!-- 3. GIẢI THÍCH & MÔ TẢ -->
+    <div class="card">
+      <h2>3. Khái niệm GPA &amp; xếp loại học lực</h2>
+      <p>
+        <strong>GPA (Grade Point Average)</strong> – điểm trung bình tích lũy – là chỉ số đánh giá kết quả học tập tổng thể
+        của sinh viên trong suốt quá trình học. GPA thường được sử dụng để:
+      </p>
+      <ul>
+        <li>Xét học bổng, khen thưởng;</li>
+        <li>Xét tốt nghiệp, xét cảnh báo học vụ hoặc buộc thôi học;</li>
+        <li>Xét chuyển trường, xét tuyển sau đại học;</li>
+        <li>Tham khảo bởi nhà tuyển dụng khi đánh giá hồ sơ ứng viên.</li>
+      </ul>
+
+      <p><strong>Công thức tính GPA hệ 4:</strong></p>
+      <p>
+        GPA = (Điểm môn 1 × Tín chỉ môn 1 + Điểm môn 2 × Tín chỉ môn 2 + … + Điểm môn n × Tín chỉ môn n)
+        / (Tổng số tín chỉ của tất cả các môn).
+      </p>
+
+      <p><strong>Xếp loại học lực (theo thang điểm 4):</strong></p>
+      <ul>
+        <li><span class="badge badge-success">Xuất sắc</span>: GPA từ 3.6 đến 4.0</li>
+        <li><span class="badge badge-primary">Giỏi</span>: GPA từ 3.2 đến dưới 3.6</li>
+        <li><span class="badge">Khá</span>: GPA từ 2.5 đến dưới 3.2</li>
+        <li><span class="badge badge-warning">Trung bình</span>: GPA từ 2.0 đến dưới 2.5</li>
+        <li><span class="badge badge-danger">Yếu</span>: GPA từ 1.0 đến dưới 2.0</li>
+        <li><span class="badge badge-danger">Kém</span>: GPA dưới 1.0</li>
+      </ul>
+
+      <p class="small-text">
+        Lưu ý: Cách quy đổi và làm tròn điểm có thể khác nhau giữa các trường. Đây là công cụ tham khảo, khi cần
+        bạn nên đối chiếu với quy chế đào tạo chính thức của trường mình.
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
